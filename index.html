@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>異分母分數導師：四步驟解題版</title>
+    <style>
+        :root {
+            --primary: #6C5CE7;       
+            --accent-1: #FF7675;      
+            --accent-2: #00B894;      
+            --remain: #B2BEC3;        
+            --bg: #DFE6E9;
+            --card-bg: #FFFFFF;
+            --text: #2D3436;
+            --strategy-bg: #E8F0FE;   
+            --success: #00b894;
+            --error: #d63031;
+            --warn: #e17055;
+            --board-bg: #fffbf0; 
+        }
+
+        body {
+            font-family: "微軟正黑體", "Microsoft JhengHei", sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+            color: var(--text);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            padding-bottom: 50px;
+        }
+
+        /* 標題區 */
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px;
+            text-align: center;
+            position: relative;
+        }
+        header h1 { margin: 0; font-size: 1.5rem; }
+        header p { margin: 5px 0 0; opacity: 0.9; font-size: 0.9rem; }
+
+        /* 題目與輸入區 */
+        .problem-section {
+            padding: 20px;
+            background: #f8f9fa;
+            border-bottom: 2px dashed #dfe6e9;
+        }
+
+        .control-panel {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .btn-random {
+            background: #a29bfe;
+            color: white;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 15px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+        .btn-random:hover { background: #6c5ce7; }
+
+        .story-text {
+            font-size: 1.3rem;
+            line-height: 2;
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 8px solid var(--primary);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+            position: relative;
+        }
+        
+        .story-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #ffeaa7;
+            color: #d35400;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        /* 分數輸入框樣式 */
+        .fraction-input {
+            display: inline-flex;
+            align-items: center;
+            vertical-align: middle;
+            background: #fff;
+            padding: 2px 8px;
+            border-radius: 8px;
+            border: 2px solid #dfe6e9;
+            margin: 0 5px;
+            transition: border-color 0.3s;
+        }
+        .fraction-input:focus-within {
+            border-color: var(--primary);
+            box-shadow: 0 0 8px rgba(108, 92, 231, 0.2);
+        }
+
+        .int-part {
+            width: 30px;
+            height: 36px;
+            font-size: 1.2rem;
+            text-align: center;
+            border: 1px solid #eee;
+            border-radius: 5px;
+            margin-right: 5px;
+            font-weight: bold;
+            color: var(--text);
+        }
+        .int-part:focus { border-color: var(--primary); outline: none; }
+        .int-part:placeholder-shown { background-color: #fafafa; }
+
+        .frac-part {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .frac-part input {
+            width: 36px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 3px;
+            font-size: 1rem;
+            padding: 1px;
+        }
+        .frac-line {
+            width: 100%;
+            height: 2px;
+            background: #333;
+            margin: 2px 0;
+        }
+
+        /* 白板區樣式 */
+        .whiteboard-section {
+            margin-top: 20px;
+            background: var(--board-bg);
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 10px;
+            position: relative;
+        }
+        
+        .strategy-reminder {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            color: #f57f17;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .board-toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 5px;
+            justify-content: flex-end;
+        }
+        .tool-btn {
+            background: #fff;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        .tool-btn.active { background: #dfe6e9; border-color: #b2bec3; }
+        .color-dot { width: 15px; height: 15px; border-radius: 50%; display: inline-block; vertical-align: middle; }
+        
+        canvas {
+            background: white;
+            border-radius: 10px;
+            cursor: crosshair;
+            display: block;
+            border: 1px dashed #ccc;
+            touch-action: none;
+            width: 100%;
+            height: 250px;
+        }
+
+        /* 學生作答區 */
+        .student-answer-area {
+            background: #e1f5fe;
+            padding: 15px;
+            border-radius: 15px;
+            margin-top: 20px;
+            text-align: center;
+            border: 2px solid #81d4fa;
+        }
+        .answer-input-group {
+            display: inline-block;
+            margin: 10px 0;
+        }
+        .check-btn {
+            background: #0288d1;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-size: 1.1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.2);
+            transition: 0.2s;
+        }
+        .check-btn:hover { background: #0277bd; }
+
+        .hint-box {
+            margin-top: 10px;
+            font-weight: bold;
+            min-height: 1.5em;
+        }
+        .success-msg { color: var(--success); }
+        .error-msg { color: var(--error); }
+
+        .btn-reveal {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 1rem;
+            display: none; 
+        }
+        .btn-reveal:hover { background: #5a4bcf; }
+        
+        .give-up-link {
+            display: block;
+            margin-top: 10px;
+            color: #888;
+            font-size: 0.9rem;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        /* 步驟通用樣式 */
+        .step-container {
+            padding: 20px;
+            display: none; 
+            animation: fadeIn 0.5s ease;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .step-card {
+            background: white;
+            border: 2px solid #eee;
+            border-radius: 15px;
+            padding: 20px;
+            position: relative;
+        }
+        .step-badge {
+            background: var(--primary);
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .nav-btn {
+            background: var(--success);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 15px;
+            float: right;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .nav-btn:hover { transform: translateY(-2px); }
+
+        /* Step 1/2 樣式 */
+        .sentence-strip { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 15px; 
+            margin-top: 10px; 
+            align-items: center;
+            justify-content: center;
+        }
+        .sentence-part { 
+            padding: 10px 20px; 
+            border-radius: 12px; 
+            border: 2px solid transparent; 
+            background: #f1f2f6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px; 
+            min-width: 120px;
+        }
+        .part-A { border-color: var(--accent-1); color: #d63031; background: #fff0f0; }
+        .part-B { border-color: var(--accent-2); color: #006266; background: #e0fbfb; }
+
+        /* Visual Area */
+        .visual-area { margin: 20px 0; }
+        .bar-group { display: flex; align-items: center; margin-bottom: 10px; }
+        .bar-label { width: 80px; font-weight: bold; font-size: 0.9rem; text-align: right; margin-right: 10px; }
+        .bar-track { flex: 1; height: 40px; background: #eee; border-radius: 5px; position: relative; overflow: hidden; display: flex;}
+        .bar-fill { height: 100%; display: flex; align-items: center; justify-content: center; color: white; font-weight: bold; transition: width 1s; text-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+
+        /* Interaction Box */
+        .interaction-box {
+            background: var(--strategy-bg);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 15px;
+            text-align: center;
+            border: 2px solid #dcebfb;
+        }
+        .question-title { font-weight: bold; color: #2c3e50; margin-bottom: 15px; font-size: 1.1rem; }
+        .btn-group { margin-top: 15px; display: flex; justify-content: center; gap: 15px; }
+        .quiz-btn {
+            background: white; border: 2px solid var(--primary); color: var(--primary);
+            padding: 8px 25px; border-radius: 25px; cursor: pointer; font-weight: bold; font-size: 1rem; transition: 0.2s;
+        }
+        .quiz-btn:hover { background: var(--primary); color: white; }
+        .quiz-input { width: 80px; padding: 8px; font-size: 1.2rem; text-align: center; border-radius: 5px; border: 2px solid #ccc; }
+        .feedback-msg { margin-top: 10px; min-height: 1.5em; font-weight: bold; display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; }
+        .strategy-tip { background: #fff8e1; border-left: 5px solid #ffc107; padding: 10px; margin: 10px 0; text-align: left; font-size: 0.95rem; color: #795548; }
+
+        /* Math Display Helper */
+        .frac-display { display: inline-flex; flex-direction: column; vertical-align: middle; text-align: center; font-size: 0.9em; margin: 0 2px;}
+        .frac-display .top { border-bottom: 1px solid currentColor; padding: 0 2px; }
+        .mixed-display { display: inline-flex; align-items: center; vertical-align: middle; }
+        .mixed-int { margin-right: 3px; font-size: 1.1em; }
+
+        /* Equation Row */
+        .equation-row {
+            display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 5px;
+            font-family: 'Times New Roman', serif; font-size: 1.4rem; color: #5D4037;
+            padding: 15px; background: #f0fff4; border-radius: 10px; line-height: 1.5;
+        }
+        .eq-part { display: flex; align-items: center; }
+        .eq-sign { display: flex; flex-direction: column; align-items: center; color: #888; margin: 0 8px; min-width: 20px; }
+        .eq-note { font-size: 0.7rem; color: #aaa; margin-bottom: -5px; font-family: "微軟正黑體", sans-serif; }
+        .eq-sign span.symbol { font-size: 1.5rem; line-height: 1; }
+        .operator { font-size: 1.5rem; margin: 0 8px; color: #888; }
+
+        .hidden { display: none; }
+        .fade-in { animation: fadeIn 0.5s forwards; }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>🎓 異分母分數導師：畫圖策略版</h1>
+        <p>流程：文轉圖 ➔ 列算式 ➔ 判斷策略 ➔ 算出答案</p>
+    </header>
+
+    <!-- 題目輸入區 -->
+    <div class="problem-section" id="inputArea">
+        <div class="control-panel">
+            <span>👇 點選按鈕隨機產生不同的應用題型</span>
+            <button class="btn-random" onclick="generateRandomProblem()">🎲 隨機出題</button>
+        </div>
+        
+        <div class="story-text" id="storyContainer">
+            <span class="story-badge" id="problemTypeBadge">題型：相加</span>
+            <span id="storyPart1"></span>
+            <div class="fraction-input">
+                <input type="number" id="int1" class="int-part" placeholder="" value="">
+                <div class="frac-part">
+                    <input type="number" id="num1" value="1">
+                    <div class="frac-line"></div>
+                    <input type="number" id="den1" value="2">
+                </div>
+            </div>
+            <span id="storyPart2"></span>
+            <div class="fraction-input">
+                <input type="number" id="int2" class="int-part" placeholder="" value="">
+                <div class="frac-part">
+                    <input type="number" id="num2" value="1">
+                    <div class="frac-line"></div>
+                    <input type="number" id="den2" value="3">
+                </div>
+            </div>
+            <span id="storyPart3"></span>
+            <div style="margin-top:15px; font-weight:bold; color:var(--primary);" id="questionText">
+                請問總共是多少？
+            </div>
+        </div>
+
+        <!-- 學生手寫區 -->
+        <div class="whiteboard-section">
+            <div class="strategy-reminder">
+                💡 解題三部曲：1. 畫圖看大小 ➔ 2. 列出橫式 ➔ 3. 判斷通分策略
+            </div>
+            <div style="font-weight:bold; color:#555; margin-bottom:5px;">✍️ 策略實作區：(請先在這裡畫圖，再列式計算)</div>
+            <div class="board-toolbar">
+                <button class="tool-btn active" onclick="setPenColor('black')"><span class="color-dot" style="background:black;"></span> 黑筆</button>
+                <button class="tool-btn" onclick="setPenColor('red')"><span class="color-dot" style="background:red;"></span> 紅筆</button>
+                <button class="tool-btn" onclick="setPenColor('blue')"><span class="color-dot" style="background:blue;"></span> 藍筆</button>
+                <button class="tool-btn" onclick="clearCanvas()">🗑️ 清除</button>
+            </div>
+            <canvas id="whiteboard"></canvas>
+        </div>
+
+        <!-- 學生作答區 -->
+        <div class="student-answer-area">
+            <div>
+                <strong>🏁 算出答案了嗎？請填入這裡：</strong>
+            </div>
+            <div class="answer-input-group">
+                <div class="fraction-input" style="border-color:#81d4fa;">
+                    <input type="number" id="ansInt" class="int-part" placeholder="">
+                    <div class="frac-part">
+                        <input type="number" id="ansNum" value="">
+                        <div class="frac-line"></div>
+                        <input type="number" id="ansDen" value="">
+                    </div>
+                </div>
+                <span id="ansUnitDisplay"></span>
+            </div>
+            <br>
+            <button class="check-btn" onclick="checkStudentAnswer()">✅ 送出檢查</button>
+            
+            <div class="hint-box" id="hintBox"></div>
+
+            <button class="btn-reveal" id="btnReveal" onclick="startGuide()">👀 觀看老師的解題步驟</button>
+            <div class="give-up-link" onclick="giveUp()">老師我真的不會，直接教我吧！</div>
+        </div>
+
+    </div>
+
+    <!-- 教學步驟 (初始隱藏) -->
+    <div id="teachingStepsWrapper" style="display:none;">
+        <div style="text-align:center; margin:20px 0; font-size:1.2rem; font-weight:bold; color:var(--primary);">
+            ⬇️ 老師的解題步驟 ⬇️
+        </div>
+
+        <!-- Step 1: 文轉圖 -->
+        <div id="step1" class="step-container">
+            <div class="step-card">
+                <div class="step-badge">Step 1：文轉圖（畫圖理解）</div>
+                <p id="visualPrompt">首先，我們將題目中的數字畫成線段圖，確認數量的關係：</p>
+                <div class="visual-area" id="visualContent"></div>
+                <p style="background:#fff3cd; padding:10px; border-radius:5px; font-size:0.9rem;">
+                    🤔 <strong>觀察：</strong>你看上面的格子，分母不同（切的格數不一樣），大小也不一樣，所以不能直接算喔！
+                </p>
+                <div style="margin-top:15px; text-align:right;">
+                    <button class="nav-btn" onclick="showStep2()">看懂圖了，下一步 ➡️</button>
+                </div>
+                <div style="clear:both;"></div>
+            </div>
+        </div>
+
+        <!-- Step 2: 列算式 -->
+        <div id="step2" class="step-container">
+            <div class="step-card">
+                <div class="step-badge">Step 2：列出算式（先別算）</div>
+                <p>看著上面的圖，我們先把算式列出來（還不用計算）：</p>
+                <div class="sentence-strip">
+                    <div class="sentence-part part-A">
+                        <span id="labelA">資訊 A</span>： <span id="displayA"></span>
+                    </div>
+                    <div style="font-size:1.8rem; font-weight:bold; color:#555;" id="operatorSymbol">+</div>
+                    <div class="sentence-part part-B">
+                        <span id="labelB">資訊 B</span>： <span id="displayB"></span>
+                    </div>
+                    <div style="font-size:1.5rem; align-self:center;">= ?</div>
+                </div>
+                <div style="margin-top:15px; text-align:right;">
+                    <button class="nav-btn" onclick="showStep3()">算式列好了，下一步 ➡️</button>
+                </div>
+                <div style="clear:both;"></div>
+            </div>
+        </div>
+
+        <!-- Step 3: 判斷策略 -->
+        <div id="step3" class="step-container">
+            <div class="step-card">
+                <div class="step-badge">Step 3：判斷策略（決定怎麼算）</div>
+                <p>列出算式後，我們來觀察數字，決定計算策略：</p>
+                
+                <!-- 互動 3.1 -->
+                <div id="interaction-simplify" class="interaction-box">
+                    <div class="question-title">👀 1. 觀察：請問這兩個分數「都是最簡分數」嗎？</div>
+                    <div id="simplify-display" style="font-size:1.5rem; margin:15px;"></div>
+                    <div class="btn-group">
+                        <button class="quiz-btn" onclick="checkSimplify(true)">是</button>
+                        <button class="quiz-btn" onclick="checkSimplify(false)">否，可以先約分</button>
+                    </div>
+                    <div id="msg-simplify" class="feedback-msg"></div>
+                </div>
+
+                <!-- 互動 3.2 -->
+                <div id="interaction-denom" class="interaction-box hidden">
+                    <div class="question-title">🔍 2. 觀察：分母 <span id="qDenom1" style="color:red"></span> 和 <span id="qDenom2" style="color:red"></span> 有沒有「除了 1 以外」的公因數？</div>
+                    <div class="btn-group">
+                        <button class="quiz-btn" onclick="checkCoprime(true)">沒有 (直接相乘)</button>
+                        <button class="quiz-btn" onclick="checkCoprime(false)">有 (找公倍數)</button>
+                    </div>
+                    <div id="msg-denom" class="feedback-msg"></div>
+                </div>
+
+                <!-- 互動 3.3 -->
+                <div id="interaction-strategy" class="interaction-box hidden">
+                    <div class="question-title">💡 3. 決定：那公分母 (通分後的分母) 應該是多少？</div>
+                    <div id="strategy-hint" class="strategy-tip"></div>
+                    <div style="margin-top:15px;">
+                        公分母 = 
+                        <input type="number" id="userNewDenom" class="quiz-input" placeholder="?">
+                        <button class="quiz-btn" onclick="checkNewDenom()">送出</button>
+                    </div>
+                    <div id="msg-strategy" class="feedback-msg"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Step 4: 算出答案 -->
+        <div id="step4" class="step-container">
+            <div class="step-card">
+                <div class="step-badge">Step 4：算出答案（計算求解）</div>
+                <div id="finalSolution" style="margin-top:20px;">
+                    <h3>🎉 詳細計算過程：</h3>
+                    <div id="mathSteps"></div>
+                    <p style="text-align:center; color:var(--primary); font-weight:bold; font-size:1.2rem; margin-top:10px;">
+                        答案：<span id="answerPrefix">總共</span> <span id="finalAnsString" style="display:inline-block; vertical-align:middle;"></span> <span id="answerUnit"></span>
+                    </p>
+                    <button class="nav-btn" style="float:none; display:block; margin:20px auto;" onclick="resetAll()">再來一題 🔄</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const SCENARIOS = [
+        { type: 'sub', badge: '剩下多少 (減法)', prefix: '爸爸準備了', unit: '桶', mid: '油漆粉刷牆面，粉刷完成後還剩下', suffix: '桶。', question: '請問粉刷牆面用掉了幾桶油漆？', labelA: '全部準備', labelB: '剩下', ansPrefix: '用掉了' },
+        { type: 'add', badge: '共重多少 (加法)', prefix: '黃西瓜重', unit: '公斤', mid: '，紅西瓜比黃西瓜重', suffix: '公斤。', question: '請問紅西瓜重幾公斤？(基準量+比較量)', labelA: '黃西瓜', labelB: '紅比黃多', ansPrefix: '紅西瓜重' },
+        { type: 'sub', badge: '比較大小 (減法)', prefix: '大水桶的容量是', unit: '公升', mid: '，比小水桶的容量多', suffix: '公升。', question: '請問小水桶的容量是幾公升？', labelA: '大水桶', labelB: '相差', ansPrefix: '小水桶是' },
+        { type: 'sub', badge: '相差多少 (減法)', prefix: '妮妮有一條紅繩長', unit: '公尺', mid: '，還有一條藍繩長', suffix: '公尺。', question: '請問兩條繩子相差幾公尺？', labelA: '紅繩', labelB: '藍繩', ansPrefix: '相差' },
+        { type: 'add', badge: '合起來 (加法)', prefix: '小明上午走了', unit: '公里', mid: '，下午又走了', suffix: '公里。', question: '請問他整天一共走了幾公里？', labelA: '上午', labelB: '下午', ansPrefix: '一共走了' }
+    ];
+
+    let currentData = {
+        i1: 0, n1: 1, d1: 2, i2: 0, n2: 1, d2: 3, lcm: 6,
+        simN1: 1, simD1: 2, simN2: 1, simD2: 3, isCoprime: true,
+        scenario: SCENARIOS[0], correctInt: 0, correctN: 0, correctD: 1
+    };
+
+    let canvas, ctx, isDrawing = false, penColor = 'black';
+
+    const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+    const lcm = (a, b) => (a * b) / gcd(a, b);
+    function getFracHTML(i, n, d) {
+        let html = '<div class="mixed-display">';
+        if (i > 0) html += `<span class="mixed-int">${i}</span>`;
+        html += `<div class="frac-display"><div class="top">${n}</div><div class="bottom">${d}</div></div></div>`;
+        return html;
+    }
+    function getVal(i, n, d) { return i + (n/d); }
+
+    window.onload = function() {
+        initCanvas();
+        generateRandomProblem();
+    };
+
+    function initCanvas() {
+        canvas = document.getElementById('whiteboard');
+        ctx = canvas.getContext('2d');
+        const rect = canvas.parentElement.getBoundingClientRect();
+        canvas.width = rect.width - 40; canvas.height = 250;
+        ctx.lineWidth = 3; ctx.lineCap = 'round'; ctx.strokeStyle = 'black';
+        canvas.addEventListener('mousedown', startDraw);
+        canvas.addEventListener('mousemove', draw);
+        canvas.addEventListener('mouseup', stopDraw);
+        canvas.addEventListener('mouseout', stopDraw);
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); startDraw(e.touches[0]); });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); draw(e.touches[0]); });
+        canvas.addEventListener('touchend', stopDraw);
+    }
+    function startDraw(e) { isDrawing = true; const rect = canvas.getBoundingClientRect(); ctx.beginPath(); ctx.moveTo(e.clientX - rect.left, e.clientY - rect.top); }
+    function draw(e) { if (!isDrawing) return; const rect = canvas.getBoundingClientRect(); ctx.lineTo(e.clientX - rect.left, e.clientY - rect.top); ctx.stroke(); }
+    function stopDraw() { isDrawing = false; }
+    function clearCanvas() { ctx.clearRect(0, 0, canvas.width, canvas.height); }
+    function setPenColor(color) { 
+        penColor = color; ctx.strokeStyle = color; 
+        document.querySelectorAll('.tool-btn').forEach(b => b.classList.remove('active'));
+        if(color==='black') document.querySelectorAll('.tool-btn')[0].classList.add('active');
+        if(color==='red') document.querySelectorAll('.tool-btn')[1].classList.add('active');
+        if(color==='blue') document.querySelectorAll('.tool-btn')[2].classList.add('active');
+    }
+
+    function generateRandomProblem() {
+        clearCanvas();
+        document.getElementById('ansInt').value = ''; document.getElementById('ansNum').value = ''; document.getElementById('ansDen').value = '';
+        document.getElementById('hintBox').innerHTML = ''; document.getElementById('btnReveal').style.display = 'none';
+        document.getElementById('teachingStepsWrapper').style.display = 'none';
+        document.getElementById('step1').style.display = 'none'; document.getElementById('step2').style.display = 'none'; 
+        document.getElementById('step3').style.display = 'none'; document.getElementById('step4').style.display = 'none';
+
+        const sIdx = Math.floor(Math.random() * SCENARIOS.length);
+        currentData.scenario = SCENARIOS[sIdx];
+        const s = currentData.scenario;
+
+        document.getElementById('problemTypeBadge').innerText = s.badge;
+        document.getElementById('problemTypeBadge').style.background = s.type === 'add' ? '#ffeaa7' : '#81ecec';
+        document.getElementById('problemTypeBadge').style.color = s.type === 'add' ? '#d35400' : '#006266';
+        
+        document.getElementById('storyPart1').innerText = s.prefix;
+        document.getElementById('storyPart2').innerText = s.unit + s.mid;
+        document.getElementById('storyPart3').innerText = s.suffix;
+        document.getElementById('questionText').innerText = s.question;
+        document.getElementById('ansUnitDisplay').innerText = s.unit;
+
+        const denoms = [2, 3, 4, 5, 6, 8, 9, 10, 12, 15, 20];
+        let i1 = Math.floor(Math.random() * 4) + 1; 
+        let i2 = Math.floor(Math.random() * 3);     
+        let d1 = denoms[Math.floor(Math.random() * denoms.length)];
+        let n1 = Math.floor(Math.random() * (d1 - 1)) + 1;
+        let d2 = d1;
+        while(d2 === d1 || d2 % d1 === 0 || d1 % d2 === 0) { d2 = denoms[Math.floor(Math.random() * denoms.length)]; }
+        let n2 = Math.floor(Math.random() * (d2 - 1)) + 1;
+
+        if (s.type === 'sub') {
+            const val1 = getVal(i1, n1, d1); const val2 = getVal(i2, n2, d2);
+            if (val2 >= val1) { [i1, i2] = [i2, i1]; [n1, n2] = [n2, n1]; [d1, d2] = [d2, d1]; if(getVal(i1, n1, d1) < getVal(i2, n2, d2)) i1 = i2 + 2; }
+        }
+
+        document.getElementById('int1').value = (i1 === 0) ? '' : i1;
+        document.getElementById('int2').value = (i2 === 0) ? '' : i2;
+        document.getElementById('num1').value = n1; document.getElementById('den1').value = d1;
+        document.getElementById('num2').value = n2; document.getElementById('den2').value = d2;
+
+        calculateCorrectAnswer(i1, n1, d1, i2, n2, d2, s.type);
+    }
+
+    function calculateCorrectAnswer(i1, n1, d1, i2, n2, d2, type) {
+        const myLCM = lcm(d1, d2); currentData.lcm = myLCM;
+        const newN1 = n1 * (myLCM / d1); const newN2 = n2 * (myLCM / d2);
+        let resInt, resN;
+        if (type === 'add') { resInt = i1 + i2; resN = newN1 + newN2; } 
+        else { resInt = i1 - i2; resN = newN1 - newN2; if (resN < 0) { resInt -= 1; resN += myLCM; } }
+        if (resN >= myLCM) { resInt += Math.floor(resN / myLCM); resN = resN % myLCM; }
+        const common = gcd(resN, myLCM);
+        currentData.correctInt = resInt; currentData.correctN = resN / common; currentData.correctD = myLCM / common;
+    }
+
+    function checkStudentAnswer() {
+        const uInt = parseInt(document.getElementById('ansInt').value) || 0;
+        const uNum = parseInt(document.getElementById('ansNum').value) || 0;
+        const uDen = parseInt(document.getElementById('ansDen').value);
+        const msgBox = document.getElementById('hintBox');
+        if (!document.getElementById('ansDen').value || uDen <= 0) { msgBox.innerHTML = "<span class='error-msg'>⚠️ 分母不能是空著或 0 喔！</span>"; return; }
+        const userVal = getVal(uInt, uNum, uDen);
+        const correctVal = getVal(currentData.correctInt, currentData.correctN, currentData.correctD);
+        if (Math.abs(userVal - correctVal) < 0.000001) {
+            msgBox.innerHTML = "<span class='success-msg'>🎉 答對了！太棒了！</span><br>你可以點下面的按鈕，看看老師的解題步驟是不是跟你一樣。";
+            document.getElementById('btnReveal').style.display = 'inline-block';
+        } else {
+            let hint = "<span class='error-msg'>❌ 答案不太對喔...</span><br>";
+            if (uDen % currentData.lcm !== 0 && currentData.lcm % uDen !== 0) hint += "💡 提示：分母好像怪怪的，有沒有通分？";
+            else if (Math.floor(userVal) !== currentData.correctInt) hint += "💡 提示：整數部分好像算錯了。";
+            else hint += "💡 提示：分子計算可能有錯。";
+            msgBox.innerHTML = hint;
+        }
+    }
+
+    function giveUp() { document.getElementById('hintBox').innerHTML = "<span style='color:#666;'>沒關係，我們一起來看看怎麼解！</span>"; startGuide(); }
+
+    function startGuide() {
+        // Read values again just in case
+        const rawI1 = document.getElementById('int1').value; const rawI2 = document.getElementById('int2').value;
+        currentData.i1 = (rawI1 === '' || isNaN(parseInt(rawI1))) ? 0 : parseInt(rawI1);
+        currentData.i2 = (rawI2 === '' || isNaN(parseInt(rawI2))) ? 0 : parseInt(rawI2);
+        currentData.n1 = parseInt(document.getElementById('num1').value); currentData.d1 = parseInt(document.getElementById('den1').value);
+        currentData.n2 = parseInt(document.getElementById('num2').value); currentData.d2 = parseInt(document.getElementById('den2').value);
+
+        document.getElementById('teachingStepsWrapper').style.display = 'block';
+        document.getElementById('step1').style.display = 'block';
+        setTimeout(() => document.getElementById('teachingStepsWrapper').scrollIntoView({behavior: 'smooth'}), 100);
+
+        // Step 1 Visuals
+        const container = document.getElementById('visualContent'); container.innerHTML = ''; 
+        const s = currentData.scenario;
+        container.innerHTML += createBarHTML(s.labelA, currentData.i1, currentData.n1, currentData.d1, "var(--accent-1)");
+        container.innerHTML += createBarHTML(s.labelB, currentData.i2, currentData.n2, currentData.d2, "var(--accent-2)");
+        document.getElementById('visualPrompt').innerText = (s.type === 'sub') ? 
+            `這是${s.labelA}和${s.labelB}的長度，我們要算出相差多少：` : `這是${s.labelA}和${s.labelB}的長度，我們要把它們接起來算算看：`;
+    }
+
+    function createBarHTML(label, i, n, d, color) {
+        let bars = ''; let drawI = i; 
+        for(let k=0; k<drawI; k++) { bars += `<div class="bar-track" style="width:80px; margin-right:5px; border:1px solid #ccc;"><div class="bar-fill" style="width:100%; background:${color};">1</div></div>`; }
+        const pct = (n/d)*100; const widthStyle = (n < d) ? pct : 100; 
+        bars += `<div class="bar-track" style="width:80px; border:1px solid #ccc;"><div class="bar-fill" style="width:${widthStyle}%; background:${color};">${getFracHTML(0, n, d)}</div></div>`;
+        return `<div class="bar-group"><div class="bar-label">${label}</div><div style="display:flex; overflow-x:auto;">${bars}</div></div>`;
+    }
+
+    function showStep2() {
+        document.getElementById('step2').style.display = 'block';
+        const s = currentData.scenario;
+        document.getElementById('labelA').innerText = s.labelA; document.getElementById('labelB').innerText = s.labelB;
+        document.getElementById('displayA').innerHTML = getFracHTML(currentData.i1, currentData.n1, currentData.d1);
+        document.getElementById('displayB').innerHTML = getFracHTML(currentData.i2, currentData.n2, currentData.d2);
+        document.getElementById('operatorSymbol').innerText = (s.type === 'sub') ? '－' : '＋';
+        setTimeout(() => document.getElementById('step2').scrollIntoView({behavior: 'smooth'}), 100);
+    }
+
+    function showStep3() {
+        document.getElementById('step3').style.display = 'block';
+        const f1Html = getFracHTML(0, currentData.n1, currentData.d1); const f2Html = getFracHTML(0, currentData.n2, currentData.d2);
+        document.getElementById('simplify-display').innerHTML = `${f1Html} <span style="margin:0 10px">和</span> ${f2Html}`;
+        setTimeout(() => document.getElementById('step3').scrollIntoView({behavior: 'smooth'}), 100);
+    }
+
+    function checkSimplify(userSaysYes) {
+        const g1 = gcd(currentData.n1, currentData.d1); const g2 = gcd(currentData.n2, currentData.d2);
+        const isSimplified = (g1 === 1 && g2 === 1);
+        const msg = document.getElementById('msg-simplify');
+        if (userSaysYes === isSimplified) {
+            msg.innerHTML = "<span class='success-msg'>✅ 判斷正確！</span>";
+            currentData.simN1 = currentData.n1 / g1; currentData.simD1 = currentData.d1 / g1;
+            currentData.simN2 = currentData.n2 / g2; currentData.simD2 = currentData.d2 / g2;
+            if (!isSimplified) { const a1 = getFracHTML(0, currentData.simN1, currentData.simD1); const a2 = getFracHTML(0, currentData.simN2, currentData.simD2); msg.innerHTML += `<br>約分後：<b>${a1}</b>，<b>${a2}</b>`; }
+            setTimeout(showInteractionDenom, 1500);
+        } else { msg.innerHTML = isSimplified ? "<span class='error-msg'>❌ 已經是最簡分數囉！</span>" : "<span class='error-msg'>❌ 還可以約分喔！</span>"; }
+    }
+
+    function showInteractionDenom() {
+        document.getElementById('interaction-simplify').classList.add('hidden');
+        document.getElementById('interaction-denom').classList.remove('hidden');
+        document.getElementById('interaction-denom').classList.add('fade-in');
+        document.getElementById('qDenom1').innerText = currentData.simD1; document.getElementById('qDenom2').innerText = currentData.simD2;
+    }
+
+    function checkCoprime(userSaysNo) {
+        const denomGCD = gcd(currentData.simD1, currentData.simD2);
+        const isCoprime = (denomGCD === 1); currentData.isCoprime = isCoprime;
+        const msg = document.getElementById('msg-denom');
+        if (userSaysNo === isCoprime) {
+            msg.innerHTML = "<span class='success-msg'>✅ 判斷正確！</span>";
+            setTimeout(showInteractionStrategy, 1000);
+        } else { msg.innerHTML = isCoprime ? "<span class='error-msg'>❌ 不對喔，沒有公因數了。</span>" : "<span class='error-msg'>❌ 不對喔，還有公因數！</span>"; }
+    }
+
+    function showInteractionStrategy() {
+        document.getElementById('interaction-denom').classList.add('hidden');
+        document.getElementById('interaction-strategy').classList.remove('hidden');
+        document.getElementById('interaction-strategy').classList.add('fade-in');
+        const hint = document.getElementById('strategy-hint');
+        if (currentData.isCoprime) {
+            hint.innerHTML = `分母沒有公因數，直接<strong>互乘</strong>！<br>${currentData.simD1} × ${currentData.simD2} = ?`;
+            currentData.lcm = currentData.simD1 * currentData.simD2;
+        } else {
+            currentData.lcm = lcm(currentData.simD1, currentData.simD2);
+            hint.innerHTML = `分母有公因數，要找<strong>最小公倍數</strong>！<br>最小公倍數 = ?`;
+        }
+    }
+
+    function checkNewDenom() {
+        const userVal = parseInt(document.getElementById('userNewDenom').value);
+        if (userVal === currentData.lcm) {
+            document.getElementById('msg-strategy').innerHTML = "<span class='success-msg'>🎉 答對了！</span>";
+            setTimeout(showFinalCalculation, 1500);
+        } else { document.getElementById('msg-strategy').innerHTML = "<span class='error-msg'>❌ 再算一次看看？</span>"; }
+    }
+
+    function showFinalCalculation() {
+        document.getElementById('interaction-strategy').classList.add('hidden');
+        document.getElementById('step4').style.display = 'block';
+        document.getElementById('finalSolution').classList.remove('hidden');
+        document.getElementById('finalSolution').classList.add('fade-in');
+        setTimeout(() => document.getElementById('step4').scrollIntoView({behavior: 'smooth'}), 100);
+
+        const s = currentData.scenario; const L = currentData.lcm;
+        const newN1 = currentData.simN1 * (L / currentData.simD1); const newN2 = currentData.simN2 * (L / currentData.simD2);
+
+        let html = `<div class="equation-row"><div class="eq-part">${getFracHTML(currentData.i1, currentData.n1, currentData.d1)} <span class="operator">${s.type === 'sub' ? '−' : '+'}</span> ${getFracHTML(currentData.i2, currentData.n2, currentData.d2)}</div>`;
+        if (currentData.simN1 !== currentData.n1) { html += `<div class="eq-sign"><span class="eq-note">約分</span><span class="symbol">=</span></div>`; html += `<div class="eq-part">${getFracHTML(currentData.i1, currentData.simN1, currentData.simD1)} <span class="operator">${s.type === 'sub' ? '−' : '+'}</span> ${getFracHTML(currentData.i2, currentData.simN2, currentData.simD2)}</div>`; }
+        html += `<div class="eq-sign"><span class="eq-note">通分</span><span class="symbol">=</span></div>`;
+        html += `<div class="eq-part">${getFracHTML(currentData.i1, newN1, L)} <span class="operator">${s.type === 'sub' ? '−' : '+'}</span> ${getFracHTML(currentData.i2, newN2, L)}</div>`;
+
+        let resInt, resN;
+        if (s.type === 'add') { resInt = currentData.i1 + currentData.i2; resN = newN1 + newN2; } 
+        else { resInt = currentData.i1 - currentData.i2; resN = newN1 - newN2; if (resN < 0) { html += `<div class="eq-sign"><span class="eq-note">借位</span><span class="symbol">=</span></div>`; const bInt = currentData.i1 - 1; const bN = newN1 + L; html += `<div class="eq-part">${getFracHTML(bInt, bN, L)} <span class="operator">−</span> ${getFracHTML(currentData.i2, newN2, L)}</div>`; resInt = bInt - currentData.i2; resN = bN - newN2; } }
+
+        html += `<div class="eq-sign"><span class="symbol">=</span></div><div class="eq-part">${getFracHTML(resInt, resN, L)}</div>`;
+
+        let finalInt = resInt; let remainN = resN;
+        if (remainN >= L) { finalInt += Math.floor(remainN / L); remainN %= L; }
+        const common = gcd(remainN, L); const simpN = remainN / common; const simpD = L / common;
+
+        if (resN >= L || common > 1) {
+            let notes = []; if(resN >= L) notes.push("進位"); if(common > 1) notes.push("約分");
+            html += `<div class="eq-sign"><span class="eq-note">${notes.join("/")}</span><span class="symbol">=</span></div>`;
+            if (remainN === 0) html += `<div class="eq-part" style="font-weight:bold; color:var(--primary);">${finalInt}</div>`;
+            else html += `<div class="eq-part" style="font-weight:bold; color:var(--primary);">${getFracHTML(finalInt, simpN, simpD)}</div>`;
+        }
+        
+        html += `</div>`;
+        document.getElementById('mathSteps').innerHTML = html;
+        document.getElementById('answerPrefix').innerText = s.ansPrefix; document.getElementById('answerUnit').innerText = s.unit;
+        if (remainN === 0) document.getElementById('finalAnsString').innerHTML = finalInt;
+        else document.getElementById('finalAnsString').innerHTML = getFracHTML(finalInt, simpN, simpD);
+    }
+
+    function resetAll() { clearCanvas(); generateRandomProblem(); }
+</script>
+
+</body>
+</html>
